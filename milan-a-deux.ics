@@ -1,0 +1,314 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Milan a deux//FR
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Milan à deux
+BEGIN:VEVENT
+UID:milan-2026-v3-00@carnet
+DTSTAMP:20261203T100000Z
+DTSTART:20261211T153000Z
+DTEND:20261211T171500Z
+SUMMARY:Atterrissage\, Malpensa Express jusqu'à Cadorna
+LOCATION:Aeroporto di Milano Malpensa
+DESCRIPTION:Train toutes les 30 min\, 40 à 50 min de trajet. Puis M1 Cadorna → Conciliazione\, 1 arrêt\, et 7 min à pied.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Atterrissage\, Malpensa Express jusqu'à Cadorna
+TRIGGER:-PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v3-01@carnet
+DTSTAMP:20261203T100000Z
+DTSTART:20261211T185000Z
+DTEND:20261211T201500Z
+SUMMARY:Apéro : Fonderie Milanesi
+LOCATION:Via Giovenale 7\, Milano
+DESCRIPTION:35 min à pied depuis l'appartement\, par la Darsena.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Apéro : Fonderie Milanesi
+TRIGGER:-PT40M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v3-02@carnet
+DTSTAMP:20261203T100000Z
+DTSTART:20261211T203000Z
+DTEND:20261211T223000Z
+SUMMARY:Dîner : Osteria Conchetta (réservé 21h30)
+LOCATION:Via Conchetta 8\, Milano
+DESCRIPTION:10 min à pied depuis les Fonderie. Retour : 37 min à pied ou M2 Porta Genova → Sant'Agostino.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Dîner : Osteria Conchetta
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v12-pdj@carnet
+DTSTAMP:20261203T184000Z
+DTSTART:20261212T073000Z
+DTEND:20261212T080500Z
+SUMMARY:Petit-déjeuner : Café Gorizia
+LOCATION:Viale Gorizia 2\, Milano
+DESCRIPTION:Puis 10 min à pied jusqu'au marché aux puces.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Petit-déjeuner : Café Gorizia
+TRIGGER:-PT25M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v8-sam-00@carnet
+DTSTAMP:20261203T162500Z
+DTSTART:20261212T081500Z
+DTEND:20261212T091000Z
+SUMMARY:Marché aux puces\, Fiera di Sinigaglia
+LOCATION:Ripa di Porta Ticinese 77\, Milano
+DESCRIPTION:8 min à pied depuis le café.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Marché aux puces\, Fiera di Sinigaglia
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v8-sam-01@carnet
+DTSTAMP:20261203T162500Z
+DTSTART:20261212T093000Z
+DTEND:20261212T094500Z
+SUMMARY:Colonne di San Lorenzo
+LOCATION:Corso di Porta Ticinese\, Milano
+DESCRIPTION:21 min à pied depuis le marché.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Colonne di San Lorenzo
+TRIGGER:-PT20M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v8-sam-02@carnet
+DTSTAMP:20261203T162500Z
+DTSTART:20261212T100000Z
+DTEND:20261212T101500Z
+SUMMARY:Piazza del Duomo et Galleria Vittorio Emanuele
+LOCATION:Piazza del Duomo\, Milano
+DESCRIPTION:17 min à pied par via Torino. Café et pâtisserie : le déjeuner est à 14h.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Piazza del Duomo et Galleria Vittorio Emanuele
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v15-smau@carnet
+DTSTAMP:20261203T190000Z
+DTSTART:20261212T103000Z
+DTEND:20261212T105000Z
+SUMMARY:San Maurizio al Monastero Maggiore
+LOCATION:Corso Magenta 15\, Milano
+DESCRIPTION:Fresques\, entrée gratuite. Puis 9 min à pied jusqu'au Castello.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : San Maurizio al Monastero Maggiore
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v8-sam-03@carnet
+DTSTAMP:20261203T162500Z
+DTSTART:20261212T110000Z
+DTEND:20261212T111500Z
+SUMMARY:Castello Sforzesco
+LOCATION:Piazza Castello\, Milano
+DESCRIPTION:15 min à pied par via Dante.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Castello Sforzesco
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v8-sam-04@carnet
+DTSTAMP:20261203T162500Z
+DTSTART:20261212T112500Z
+DTEND:20261212T114500Z
+SUMMARY:Brera\, le quartier
+LOCATION:Via Brera 28\, Milano
+DESCRIPTION:Via Fiori Chiari\, cour du Palazzo di Brera.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Brera\, le quartier
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v8-sam-05@carnet
+DTSTAMP:20261203T162500Z
+DTSTART:20261212T120500Z
+DTEND:20261212T124000Z
+SUMMARY:Cimitero Monumentale
+LOCATION:Piazzale Cimitero Monumentale\, Milano
+DESCRIPTION:26 min à pied depuis Brera\, par Corso Garibaldi et Corso Como.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Cimitero Monumentale
+TRIGGER:-PT26M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v8-sam-06@carnet
+DTSTAMP:20261203T162500Z
+DTSTART:20261212T124500Z
+DTEND:20261212T125500Z
+SUMMARY:Porta Nuova et Bosco Verticale
+LOCATION:Piazza Gae Aulenti\, Milano
+DESCRIPTION:Sur le chemin du restaurant.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Porta Nuova et Bosco Verticale
+TRIGGER:-PT5M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v8-sam-07@carnet
+DTSTAMP:20261203T162500Z
+DTSTART:20261212T130000Z
+DTEND:20261212T142000Z
+SUMMARY:Déjeuner : Bela Tusa Trattoria (réservé 14h00)
+LOCATION:Via Pietro Borsieri 26\, Milano
+DESCRIPTION:Départ à 15h20 au plus tard pour via Lincoln.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Déjeuner : Bela Tusa Trattoria (réservé 14h00)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v8-sam-08@carnet
+DTSTAMP:20261203T162500Z
+DTSTART:20261212T152000Z
+DTEND:20261212T154000Z
+SUMMARY:Via Lincoln
+LOCATION:Via Abramo Lincoln\, Milano
+DESCRIPTION:Garibaldi à 9 min\, M2 → Loreto\, M1 → Porta Venezia\, puis 20 min à pied.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Via Lincoln
+TRIGGER:-PT60M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v10-besana@carnet
+DTSTAMP:20261203T163500Z
+DTSTART:20261212T154500Z
+DTEND:20261212T165000Z
+SUMMARY:Balade vers Porta Romana\, Rotonda della Besana
+LOCATION:Via Enrico Besana 12\, Milano
+DESCRIPTION:25 min à pied depuis via Lincoln\, par Piazza Cinque Giornate.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Balade vers Porta Romana\, Rotonda della Besana
+TRIGGER:-PT5M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v10-verre@carnet
+DTSTAMP:20261203T163500Z
+DTSTART:20261212T170000Z
+DTEND:20261212T191500Z
+SUMMARY:Un verre : Lacerba
+LOCATION:Via Orti 4\, Milano
+DESCRIPTION:Ouvre à 18h.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Un verre : Lacerba
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v10-diner@carnet
+DTSTAMP:20261203T163500Z
+DTSTART:20261212T193000Z
+DTEND:20261212T213000Z
+SUMMARY:Dîner : Osteria dell'Acquabella (réservé 20h30)
+LOCATION:Via San Rocco 11\, Milano
+DESCRIPTION:9 min à pied depuis Lacerba. Retour : M3 Porta Romana\, puis M1 à Duomo → Conciliazione.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Dîner : Osteria dell'Acquabella
+TRIGGER:-PT12M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v12-dim-00@carnet
+DTSTAMP:20261203T184000Z
+DTSTART:20261213T083000Z
+DTEND:20261213T083500Z
+SUMMARY:Départ de l'appartement\, sac au dos
+LOCATION:Viale San Michele del Carso 14\, Milano
+DESCRIPTION:3 min à pied jusqu'au petit-déjeuner.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Départ de l'appartement\, sac au dos
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v12-dim-01@carnet
+DTSTAMP:20261203T184000Z
+DTSTART:20261213T083500Z
+DTEND:20261213T091500Z
+SUMMARY:Petit-déjeuner : Moreski
+LOCATION:Viale San Michele del Carso 26\, Milano
+DESCRIPTION:Puis 15 min à pied jusqu'à Sant'Ambrogio.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Petit-déjeuner : Moreski
+TRIGGER:-PT5M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v12-dim-02@carnet
+DTSTAMP:20261203T184000Z
+DTSTART:20261213T093000Z
+DTEND:20261213T101000Z
+SUMMARY:Basilica di Sant'Ambrogio
+LOCATION:Piazza Sant'Ambrogio 15\, Milano
+DESCRIPTION:Départ à 11h10 pour le Hangar.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Basilica di Sant'Ambrogio
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v12-dim-03@carnet
+DTSTAMP:20261203T184000Z
+DTSTART:20261213T110000Z
+DTEND:20261213T134500Z
+SUMMARY:Pirelli HangarBicocca (réservé)
+LOCATION:Via Chiese 2\, Milano
+DESCRIPTION:M2 Sant'Ambrogio → Garibaldi\, M5 → Ponale. 40 min en tout.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Pirelli HangarBicocca (réservé)
+TRIGGER:-PT50M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milan-2026-v12-dim-04@carnet
+DTSTAMP:20261203T184000Z
+DTSTART:20261213T143000Z
+DTEND:20261213T155000Z
+SUMMARY:Cadorna\, puis Malpensa Express. Vol à 19h30
+LOCATION:Stazione Milano Cadorna\, Milano
+DESCRIPTION:Départ du Hangar à 14h45. M5 Ponale → Garibaldi\, M2 → Cadorna. Train vers 16h\, horaire à vérifier sur trenord.it.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Prochaine étape : Cadorna\, puis Malpensa Express. Vol à 19h30
+TRIGGER:-PT45M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

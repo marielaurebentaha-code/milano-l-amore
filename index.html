@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Milano l'amore</title>
+<meta name="theme-color" content="#f6f5f3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Milano">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+/* Direction: travel-app warmth. Rounded cards with a pictogram tile, visible actions, pill day picker, icon tab bar.
+   One accent (Milanese red) for actions and the route; green for "réservé" and "fait". */
+:root{
+  --bg:#f6f5f3; --card:#ffffff; --ink:#222222; --muted:#6f6f6f; --line:#e8e6e2;
+  --accent:#d7263d; --accent-ink:#ffffff; --ok:#1e8e5a; --warn:#b26a00;
+  --t-v:#eaf0ff; --t-m:#fff0e3; --t-b:#f5ecff; --t-d:#e6f6ee; --t-t:#eeeeee;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#121212; --card:#1e1e1e; --ink:#f3f3f3; --muted:#a3a3a3; --line:#313131; --accent:#ff5468;
+    --ok:#4cc38a; --warn:#f0a93b; --t-v:#232b40; --t-m:#3a2c20; --t-b:#30263d; --t-d:#1f3329; --t-t:#2a2a2a; color-scheme:dark}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.4;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
+#app{width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{padding:16px 18px 6px}
+h1{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;margin:0}
+.trip{display:flex;align-items:center;gap:10px;margin-top:4px;color:var(--muted);font-size:.86rem}
+.bar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 18px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:inherit;font-size:.9rem;font-weight:600;padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#cats .chip{font-size:.84rem;padding:7px 12px;font-weight:500}
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto;padding:6px 14px 28px;display:none}
+.view.on{display:block}
+#v-carte{padding:0;overflow:hidden}
+h2{font-size:1.25rem;font-weight:800;letter-spacing:-.01em;margin:16px 4px 10px}
+a{color:inherit}
+.next{background:var(--ink);color:var(--card);border-radius:20px;padding:16px 18px;margin:8px 0 6px}
+.next small{display:block;opacity:.75;font-size:.82rem;margin-bottom:2px}
+.next b{font-size:1.15rem;font-weight:700}
+.real{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:.92rem;text-decoration:none;color:var(--accent);background:var(--card);border:1px solid var(--line);padding:12px;border-radius:14px;margin-bottom:12px}
+.stop{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.05);display:grid;grid-template-columns:54px 1fr 40px;gap:4px 12px;align-items:start}
+.stop.pb{box-shadow:none;border:1.5px dashed var(--warn);background:transparent}
+.stop.done{opacity:.6}
+.tile{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:1.65rem}
+.tile.v{background:var(--t-v)}.tile.m{background:var(--t-m)}.tile.b{background:var(--t-b)}.tile.d{background:var(--t-d)}.tile.t{background:var(--t-t)}
+.head{min-width:0}
+.when{font-size:.84rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.nm{font-size:1.06rem;font-weight:700;line-height:1.25;letter-spacing:-.005em}
+.stop.done .nm{text-decoration:line-through}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.badge{font-size:.76rem;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--muted);white-space:nowrap}
+.badge.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.badge.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.info{grid-column:1 / -1;font-size:.9rem;color:var(--muted);margin-top:8px}
+.info p{margin:0 0 4px}
+.info .hrs{color:var(--ink)}
+.acts{grid-column:1 / -1;display:flex;gap:8px;margin-top:10px}
+.acts a{flex:1;text-align:center;text-decoration:none;font-weight:700;font-size:.9rem;padding:11px 8px;border-radius:12px;background:var(--bg);color:var(--ink);white-space:nowrap}
+.acts a.go{background:var(--accent);color:var(--accent-ink);flex:1.3}
+.chk{appearance:none;-webkit-appearance:none;width:38px;height:38px;border:2px solid var(--line);border-radius:50%;margin:0;cursor:pointer;display:grid;place-items:center;background:var(--card);justify-self:end}
+.chk:checked{background:var(--ok);border-color:var(--ok)}
+.chk::after{content:"";width:13px;height:7px;border-left:2.5px solid var(--line);border-bottom:2.5px solid var(--line);transform:rotate(-45deg) translateY(-2px)}
+.chk:checked::after{border-color:#fff}
+.leg{display:flex;align-items:center;gap:8px;font-size:.84rem;font-weight:600;color:var(--muted);text-decoration:none;padding:9px 6px 9px 30px;position:relative}
+.leg::before{content:"";position:absolute;left:40px;top:0;bottom:0;border-left:2px dotted var(--line)}
+.leg span{position:relative;background:var(--bg);padding:2px 0 2px 22px}
+.empty{color:var(--muted);padding:40px 8px;text-align:center}
+.extras{padding:18px 0 0}
+.extras a{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:.92rem;padding:13px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+#v-adresses .stop{margin-bottom:10px}
+#lmap{position:absolute;inset:0;z-index:0;background:var(--bg)}
+.mapbtns{position:absolute;right:12px;top:12px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.mapbtns button{font:inherit;font-weight:700;font-size:.84rem;padding:10px 14px;border:0;background:var(--card);color:var(--ink);border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.mapmsg{position:absolute;left:24px;right:24px;top:38%;z-index:400;color:var(--muted);text-align:center}
+.pin{display:flex;align-items:center;justify-content:center;font:700 12px/1 var(--sans);color:#fff;background:#d7263d;border:2.5px solid #fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pin.pb{background:#fff;color:#b26a00;border:2px dashed #b26a00}
+.pin.small{background:#fff;border:2px solid #222;font-size:9px}
+.pin.off{background:#1e8e5a}
+.me{width:14px;height:14px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.4)}
+.leaflet-container{font:inherit}
+#sheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:600;display:none;max-height:72%;overflow-y:auto;border-radius:20px;box-shadow:0 10px 34px rgba(0,0,0,.28)}
+#sheet.on{display:block}
+#sheet .stop{box-shadow:none;border:0;background:var(--card);padding-bottom:46px}
+#closeSheet{position:absolute;left:14px;right:14px;bottom:10px;z-index:1;border:0;background:none;font:inherit;font-size:.86rem;font-weight:600;color:var(--muted);cursor:pointer;padding:8px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;font:inherit;font-size:.72rem;font-weight:600;padding:6px 4px;border:0;background:none;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected="true"]{color:var(--accent)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+</style>
+
+
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Milano l'amore</h1>
+    <div class="trip"><span>11 au 13 décembre</span><div class="bar"><i id="barfill"></i></div><span id="progress"></span></div>
+  </header>
+  <div class="chips" id="days" role="group" aria-label="Jour"></div>
+  <div class="chips" id="cats" role="group" aria-label="Type"></div>
+  <main>
+    <section class="view on" id="v-programme"></section>
+    <section class="view" id="v-carte">
+      <div id="lmap" aria-label="Carte de Milan"></div>
+      <p class="mapmsg" id="mapmsg" hidden>La carte a besoin d'une connexion la première fois. Ensuite, les zones déjà vues restent disponibles hors ligne.</p>
+      <div class="mapbtns"><button type="button" id="zfit">Tout voir</button><button type="button" id="locate">Où suis-je</button></div>
+      <div id="sheet"><button type="button" id="closeSheet">Fermer</button><div id="sheetBody"></div></div>
+    </section>
+    <section class="view" id="v-adresses"></section>
+  </main>
+  <nav role="tablist">
+    <button type="button" role="tab" data-v="programme" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Programme</button>
+    <button type="button" role="tab" data-v="carte" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Carte</button>
+    <button type="button" role="tab" data-v="adresses" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 0 0-14 0c0 4.900 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Adresses</button>
+  </nav>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// c: v visiter, m manger, b boire, d dormir, t trajet. a:1 = position approximative. res:1 = réserve.
+const P={
+ apt:{n:"Appartement",c:"d",lat:45.4643136,lng:9.1640765,pid:"ChIJ6z_fgF7BhkcRxAt6gDPUW5Q",note:"Viale San Michele del Carso 14. Métro Conciliazione (M1) à 7 minutes à pied."},
+ amb:{n:"Basilica di Sant'Ambrogio",c:"v",lat:45.462292,lng:9.1755604,pid:"ChIJCfxX3lbBhkcRY78V8stFXio",h:"Ven.–sam. 7h30–12h30 et 14h30–19h · dim. 8h–13h et 15h–20h",note:"Entrée libre."},
+ scala:{n:"Teatro alla Scala, façade",c:"v",res:1,lat:45.4672686,lng:9.1893745,q:"Teatro alla Scala Milano",h:"Extérieur",note:"Pas de spectacle le samedi 12."},
+ duomo:{n:"Duomo di Milano",c:"v",lat:45.4642294,lng:9.1911954,q:"Duomo di Milano",h:"Horaires de la cathédrale à vérifier",note:"Visite de la cathédrale, sans les terrasses. Billet à réserver."},
+ colonne:{n:"Colonne di San Lorenzo",c:"v",lat:45.4581,lng:9.1812,q:"Colonne di San Lorenzo Milano",a:1,h:"Extérieur"},
+ fond:{n:"Fonderie Milanesi",c:"b",heart:1,lat:45.4507142,lng:9.1842899,pid:"ChIJ_VJlZQbEhkcRf-AHbcT3QrM",h:"Ven.–sam. 19h–2h · dim. 12h–15h et 19h–1h"},
+ conch:{n:"Osteria Conchetta",c:"m",r:4.5,lat:45.4465685,lng:9.1786007,pid:"ChIJMzo30AnEhkcRCOSIcP0eik4",h:"Ven. 19h–23h · sam.–dim. 12h–14h30 et 19h30–23h",note:"Risotto flambé dans la meule."},
+ sini:{n:"Fiera di Sinigaglia",c:"v",lat:45.4502148,lng:9.1686983,pid:"ChIJKWo6bQDDhkcR4jSRIN_mvNk",h:"Samedi seulement, 8h20–18h",note:"Marché aux puces sur le Naviglio."},
+ nav:{n:"Déjeuner léger, Naviglio Grande",c:"m",lat:45.4513,lng:9.1734,q:"Naviglio Grande Milano",a:1,note:"Panino ou assiette au bord du canal, sans réservation."},
+ cem:{n:"Cimitero Monumentale",c:"v",lat:45.4858298,lng:9.1819043,pid:"ChIJ86AjdDDBhkcRlB_wfs_iB1U",h:"Mar.–dim. 8h–17h30",note:"Entrée libre."},
+ gall:{n:"Piazza del Duomo et Galleria",c:"v",lat:45.4654,lng:9.1899,q:"Galleria Vittorio Emanuele II Milano",a:1,h:"Extérieur, accès libre"},
+ smau:{n:"San Maurizio al Monastero Maggiore",c:"v",r:4.8,lat:45.4656402,lng:9.1789374,pid:"ChIJ42GMgJi5hkcR70ydC_sBD-8",h:"Mar.–dim. 10h–17h · fermé le lundi",note:"La « chapelle Sixtine de Milan » : intérieur entièrement couvert de fresques du XVIe siècle. Entrée gratuite, Corso Magenta 15."},
+ cast:{n:"Castello Sforzesco",c:"v",lat:45.4705,lng:9.1793,q:"Castello Sforzesco Milano",a:1,h:"Cours en accès libre, horaires à vérifier"},
+ brera:{n:"Brera, le quartier",c:"v",lat:45.4719545,lng:9.1878145,q:"Palazzo di Brera Milano",h:"Rues et cour du palais, accès libre"},
+ pina:{n:"Pinacoteca di Brera",c:"v",res:1,pb:1,lat:45.4719545,lng:9.1878145,pid:"ChIJH05-WBHuhkcRNjexLI56Nhs",h:"Mar.–dim. 8h30–19h15",note:"Billet à réserver en ligne. Mantegna, Bellini, Raphaël, Caravage."},
+ frida:{n:"Frida",c:"b",res:1,lat:45.4887308,lng:9.187338,pid:"ChIJDd8yuC3BhkcR-t72BuTgIqw",h:"Ven. 12h–2h · sam. 18h–2h · dim. 17h–1h"},
+ gorizia:{n:"Café Gorizia",c:"m",r:4.9,lat:45.4547904,lng:9.1726532,pid:"ChIJlX34efzDhkcRityxXI6O8UE",h:"Lun.–sam. 7h–20h · fermé le dimanche",note:"Petit café de quartier, simple et pas cher, au bord de la Darsena."},
+ b142:{n:"142 Café Bistrot",c:"m",r:4.7,res:1,lat:45.4545953,lng:9.17135,pid:"ChIJ3U_VmBHDhkcRFu6fJ3Iw2jM",h:"Mar.–sam. 8h–16h · fermé dimanche et lundi",note:"Pâtisserie et café, près de Porta Genova. Sorti du programme : trop chic."},
+ moreski:{n:"Moreski",c:"m",r:4.5,lat:45.4627984,lng:9.1637152,pid:"ChIJv9Oa417BhkcR8bM__RCHcVg",h:"Sam.–dim. 8h–16h · lun.–ven. 7h–20h",note:"Café-bistrot de quartier au n° 26 de la rue de l'appartement. Café et viennoiseries."},
+ mamma:{n:"Mamma Toscana Bicocca",c:"m",r:4.3,lat:45.5219744,lng:9.2158519,pid:"ChIJo6FYzw_HhkcR0hLxoQQPxV4",h:"Tous les jours dès 11h30, en continu",note:"Schiacciata garnie, rapide et pas chère. Au Bicocca Village, à 5 minutes à pied du Hangar."},
+ primevo:{n:"Primevo Ristorante",c:"m",r:4.8,res:1,lat:45.5176238,lng:9.2104579,pid:"ChIJmzYZxa3HhkcRXpkJwT1OUN0",h:"Tous les jours 12h–14h30 et 19h–23h30",note:"Viandes au feu de bois. À 13 minutes à pied du Hangar. Cuisine jusqu'à 14h30 : table à 13h15 au plus tard, sur réservation (+39 02 6610 4859)."},
+ formentini:{n:"Osteria Formentini",c:"m",r:4.5,res:1,pb:1,lat:45.4715109,lng:9.1856077,pid:"ChIJU3LyqbjBhkcRfjsyrqojB3E",h:"Tous les jours 12h–minuit, en continu",note:"Osteria simple à 3 minutes de la Pinacoteca. File d'attente le dimanche dès 12h45 : réserver au +39 02 3824 8853."},
+ cadb:{n:"Milano Cadorna, Malpensa Express",c:"t",res:1,pb:1,lat:45.468434,lng:9.1755389,pid:"ChIJr02uKFDBhkcRxhMTkXKk044",note:"Malpensa Express toutes les 30 minutes, 40 à 50 minutes de trajet. Horaire exact à vérifier sur trenord.it."},
+ luini:{n:"Panzerotti Luini",c:"m",r:4.5,res:1,pb:1,lat:45.4658286,lng:9.1915578,pid:"ChIJoUEJQq7GhkcRI153LB6-eXY",h:"Lun.–sam. 10h–20h",note:"Chaussons frits ou au four, à emporter, à côté du Duomo. Très bon marché."},
+ hygge:{n:"Hygge",c:"m",r:4.4,res:1,lat:45.4583983,lng:9.1766068,pid:"ChIJlbo3Bf7DhkcRRFVPK7nipZc",h:"Sam.–dim. 10h–16h",note:"Brunch soigné et bon café."},
+ bela:{n:"Bela Tusa Trattoria",c:"m",r:4.7,lat:45.4886129,lng:9.189219,pid:"ChIJGf-OeVvBhkcRQmLcztinjGg",h:"Sam.–dim. 12h–23h · lun.–ven. 12h–15h et 19h–23h",note:"Cuisine milanaise : risotto, ossobuco, cotoletta."},
+ pesa:{n:"Antica Trattoria della Pesa",c:"m",res:1,r:4.3,lat:45.4817604,lng:9.1840235,pid:"ChIJM1BlBDTBhkcRh-rYgUDugBk",h:"Lun.–sam. 12h30–14h30 et 19h–23h · fermé le dimanche",note:"Risotto et cotoletta."},
+ linc:{n:"Via Lincoln",c:"v",lat:45.4648,lng:9.2128,q:"Via Abramo Lincoln Milano",a:1,h:"Rue, accès libre",note:"Les maisons colorées."},
+ besana:{n:"Rotonda della Besana",c:"v",lat:45.4600,lng:9.2040,q:"Rotonda della Besana Milano",a:1,h:"Jardin, horaires à vérifier"},
+ ricci:{n:"Ricci Osteria",c:"m",res:1,r:4.8,lat:45.4661871,lng:9.2117575,pid:"ChIJh2a19eHHhkcRUWdEDBbc1XE",h:"Sam.–dim. 12h–15h30 et 19h–23h · en semaine 19h–23h",note:"Cuisine des Pouilles, ambiance d'osteria."},
+ palazzi:{n:"Gastronomia Palazzi Bistrot",c:"b",res:1,lat:45.4674272,lng:9.2100671,pid:"ChIJgdysNQ_HhkcR7LcgRw-iyIA",h:"Sam. 12h30–15h30 et 18h30–minuit",note:"Bistrot à vins sur Piazza Risorgimento."},
+ giac:{n:"Da Giacomo",c:"m",res:1,r:4.3,lat:45.4654397,lng:9.2083611,pid:"ChIJt4U_GpjGhkcRyGbbRiyTPnk",h:"Tous les jours 12h30–15h et 19h–minuit"},
+ cad:{n:"Milano Cadorna, Malpensa Express",c:"t",lat:45.468434,lng:9.1755389,pid:"ChIJr02uKFDBhkcRxhMTkXKk044",note:"Gare du Malpensa Express, 40 à 50 minutes de trajet. Horaire exact à vérifier sur trenord.it."},
+ nov:{n:"Museo del Novecento",c:"v",res:1,lat:45.463408,lng:9.1901686,pid:"ChIJLd2VYRsuVUARNjgLnq9U2dE",h:"Mar.–dim. 10h–19h30",note:"À deux pas du Duomo."},
+ nuova:{n:"Porta Nuova et Bosco Verticale",c:"v",lat:45.4836,lng:9.1905,q:"Piazza Gae Aulenti Milano",a:1,h:"Extérieur"},
+ hangar:{n:"Pirelli HangarBicocca",c:"v",lat:45.5209677,lng:9.2191778,pid:"ChIJX19ryKPGhkcR5i34n6bQsyI",h:"Jeu.–dim. 10h30–20h30",note:"Les Sette Palazzi Celesti de Kiefer. Gratuit, réservation conseillée. Métro M5 Ponale."},
+ basso:{n:"Bar Basso",c:"b",res:1,lat:45.476784,lng:9.217543,pid:"ChIJo4rohezGhkcRHZ6K_OnXbow",h:"Mer.–sam. 10h–1h30 · dim. 10h–minuit"},
+ luce:{n:"Bar Luce",c:"b",res:1,lat:45.4440406,lng:9.2052921,pid:"ChIJD9G0ZTzEhkcR_ck2rYW_kDg",h:"Ven. 8h30–20h30 · sam.–dim. 9h–20h30"},
+ magenta:{n:"Bar Magenta",c:"b",res:1,lat:45.4657143,lng:9.1756493,pid:"ChIJXQBYHVHBhkcRUXdW-zpy6rk",h:"Tous les jours 7h–2h"},
+ mag:{n:"Mag Café",c:"b",res:1,lat:45.4512784,lng:9.1734365,pid:"ChIJ6VMJJPrDhkcRBQ03OU6avRk",h:"Ven. 8h–2h · sam.–dim. 9h–2h"},
+ cape:{n:"Capetown Cafe",c:"b",res:1,lat:45.452744,lng:9.175593,pid:"ChIJQ7vfEvnDhkcRBs8S9s4lwXU",h:"Tous les jours 18h–2h"},
+ jam:{n:"Bar Jamaica",c:"b",res:1,lat:45.4726115,lng:9.187593,pid:"ChIJ9_HUprTGhkcRU8vGiIpU5sk",h:"Ven.–sam. 9h30–2h · dim. 10h–2h"},
+ cer:{n:"Ceresio 7",c:"b",res:1,lat:45.4834598,lng:9.1803718,pid:"ChIJe6ViwjDBhkcReHu_x0_t2sA",h:"Tous les jours 12h30–1h"},
+ t12:{n:"Terrazza 12",c:"b",res:1,lat:45.4656908,lng:9.1983394,pid:"ChIJwwUsIKXGhkcRD61gKTOpDzs",h:"Ven.–sam. 12h–2h · dim. 12h–1h"},
+ pal:{n:"La Terrazza di Via Palestro",c:"b",res:1,lat:45.472764,lng:9.1964624,pid:"ChIJhXQTPrfGhkcR9R0lcCNRvBQ",h:"Ven. 12h30–14h30 et 18h30–23h30 · sam. 12h30–23h30 · fermé le dimanche"},
+ turne:{n:"Turnè",c:"b",res:1,lat:45.4749145,lng:9.2093077,pid:"ChIJzVLQ8r_GhkcRuVEFd25CoYk",h:"Ven.–sam. 18h–2h · dim. 18h–minuit"},
+ cuore:{n:"Bar Cuore",c:"b",res:1,lat:45.4589484,lng:9.1806028,pid:"ChIJ5WtgYFXBhkcR9C5W9X4lX4Q",h:"Ven.–sam. 18h–2h15 · dim. 18h–1h30"},
+ mule:{n:"Moscow Mule Bar",c:"b",res:1,lat:45.4868453,lng:9.2301097,pid:"ChIJdwCLlfvGhkcR8DgSpNZt0SY",h:"Mar.–sam. 18h–2h · fermé le dimanche"},
+ lamb:{n:"Birrificio Lambrate",c:"b",res:1,lat:45.4797228,lng:9.2344673,pid:"ChIJJYGYO_bGhkcRlgY9tUhHtgk",h:"Lun.–sam. 12h–2h · fermé le dimanche"},
+ pravda:{n:"Pravda Vodka Bar",c:"b",res:1,lat:45.4503494,lng:9.1938803,pid:"ChIJ3_YB_AXFhkcRSk0BDAOEHr8",h:"Horaires non communiqués"},
+ isola:{n:"Cantine Isola",c:"b",res:1,lat:45.4814681,lng:9.1762487,pid:"ChIJfav1wDnBhkcRAG7aokbP5p8",h:"Tous les jours 10h–22h"},
+ ombre:{n:"Ombre Rosse",c:"b",res:1,lat:45.4779045,lng:9.2153125,pid:"ChIJ8YIfo-vGhkcRogGM3noI5Bw",h:"Mar.–dim. 17h30–minuit"},
+ bici:{n:"Le Biciclette",c:"b",res:1,lat:45.4578278,lng:9.1772144,pid:"ChIJVUjuP_7DhkcRFtTAbOwJ39E",h:"Ven.–sam. 18h–1h30 · dim. 18h–23h"},
+ acqua:{n:"Osteria dell'Acquabella",c:"m",r:4.6,lat:45.4499602,lng:9.2013364,pid:"ChIJ1zpn9-PFhkcRBTRwbVrqw1c",h:"Ven.–sam. 12h–14h et 19h30–22h30 · dim. 12h–14h"},
+ bett:{n:"La Bettola di Piero",c:"m",res:1,r:4.5,lat:45.4551048,lng:9.2002964,pid:"ChIJ39flWx7EhkcRHUWnGTcsvC4",h:"Lun.–sam. 12h15–14h30 et 20h10–22h40 · fermé le dimanche"},
+ mirta:{n:"Trattoria Mirta",c:"m",res:1,r:4.5,lat:45.4885768,lng:9.2273899,pid:"ChIJx7qcpfzGhkcRyD7HZ_TY-94",h:"Ven.–sam. 12h15–14h30 et 19h30–22h · fermé le dimanche"},
+ lango:{n:"Langosteria",c:"m",res:1,r:4.5,lat:45.4556059,lng:9.168381,pid:"ChIJJ-xSRePDhkcRDJRTjmN-7_o",h:"Mar.–sam. 18h–minuit · fermé le dimanche"},
+ lacerba:{n:"Lacerba",c:"b",r:4.5,lat:45.4549177,lng:9.1993701,pid:"ChIJqaLqYR7EhkcR8EL5HZ2TmHE",h:"Ven. 12h–14h30 et 18h–1h30 · sam. 18h–1h30 · fermé le dimanche"},
+ maru:{n:"Maruzzella",c:"m",res:1,r:4.4,lat:45.4753104,lng:9.2048747,pid:"ChIJ8fh7Ur_GhkcRA4H-JbWiPp8",h:"Mar.–dim. 12h–14h30 et 19h–23h30"},
+ bolo:{n:"Dal Bolognese",c:"m",res:1,r:4.3,lat:45.4590775,lng:9.1870528,pid:"ChIJRWmcH8nGhkcRm8C4SOmNG-A",h:"Ven.–sam. 12h45–15h et 20h–23h · fermé le dimanche"}
+};
+const METRO=[["Ponale M5",45.5218,9.2115],["Conciliazione M1",45.467724,9.1658083],["S. Agostino M2",45.4583449,9.1697743],["Cadorna M1 M2",45.468434,9.1755389],["Porta Genova M2",45.4527364,9.1697253],["Garibaldi M2",45.4835149,9.1867168],["Lanza M2",45.471967,9.1827322],["Porta Venezia M1",45.4747224,9.2056824],["Palestro M1",45.471425,9.201949]];
+const PROG={
+ ven:[
+  {t:"18:15",p:"cad",l:"Arrivée par le Malpensa Express, après l'atterrissage de 16h30"},
+  {t:"18:35",p:"apt",l:"Valises",leg:"M1 Cadorna → Conciliazione, 1 arrêt, puis 7 min. Ou 16 min à pied"},
+  {t:"19:50",p:"fond",l:"Apéro",leg:"35 min à pied par la Darsena, départ vers 19h15"},
+  {t:"21:30",p:"conch",l:"Dîner, table réservée pour 21h30"},
+  {t:"23:30",p:"apt",l:"Retour",leg:"37 min à pied le long du Naviglio, ou M2 Porta Genova → Sant'Agostino puis 13 min"}],
+ sam:[
+  {t:"08:30",p:"gorizia",l:"Petit-déjeuner. 20 min à pied depuis l'appartement"},
+  {t:"09:15",p:"sini",l:"Marché aux puces"},
+  {t:"10:30",p:"colonne",l:"Les colonnes romaines et la basilique, par la Darsena"},
+  {t:"11:00",p:"gall",l:"Le Duomo vu de l'extérieur, la place et la galerie. Café et pâtisserie : le déjeuner est tard"},
+  {t:"11:15",p:"luini",l:"Déjeuner simple, seulement si vous annulez Bela Tusa",leg:"Plan B du déjeuner : à 2 min à pied de la Galleria"},
+  {t:"11:30",p:"smau",from:"gall",l:"20 minutes de visite, gratuit. Départ du Duomo à 11h15"},
+  {t:"12:00",p:"cast",l:"Cours du château en accès libre"},
+  {t:"12:25",p:"brera",l:"Via Fiori Chiari, cour du palais, sans le musée"},
+  {t:"13:05",p:"cem",l:"Par Corso Garibaldi et Corso Como"},
+  {t:"13:45",p:"nuova",l:"Piazza Gae Aulenti et Bosco Verticale, sur le chemin"},
+  {t:"14:00",p:"bela",l:"Déjeuner, table réservée pour 14h00"},
+  {t:"16:20",p:"linc",l:"Juste avant le coucher du soleil",leg:"Départ 15h20 au plus tard. Garibaldi à 9 min, M2 → Loreto, M1 → Porta Venezia, puis 20 min à pied"},
+  {t:"17:15",p:"besana",l:"Par Piazza Cinque Giornate. Ancienne église et jardin à arcades"},
+  {t:"18:00",p:"lacerba",l:"Un verre avant le dîner, ouvre à 18h"},
+  {t:"20:30",p:"acqua",l:"Dîner, table réservée"},
+  {t:"22:30",p:"apt",l:"Retour",leg:"M3 Porta Romana, tout près, puis M1 à Duomo → Conciliazione et 7 min à pied"}],
+ dim:[
+  {t:"09:30",p:"apt",l:"Départ sac au dos, on ne repasse pas"},
+  {t:"09:35",p:"moreski",l:"Petit-déjeuner en bas de l'appartement"},
+  {t:"10:30",p:"amb",l:"Ouverte de 8h à 13h le dimanche, messe possible"},
+  {t:"12:00",p:"hangar",l:"Créneau réservé. Kiefer et la rétrospective Fabro",leg:"Départ 11h10. M2 Sant'Ambrogio → Garibaldi, M5 → Ponale, puis une courte marche. 40 min en tout"},
+  {t:"13:45",p:"mamma",l:"Déjeuner après l'expo, rapide et sans réservation",leg:"5 min à pied depuis le Hangar"},
+  {t:"15:30",p:"cad",l:"Malpensa Express vers 16h. Vol à 19h30",leg:"Départ à 14h45. M5 Ponale → Garibaldi, M2 → Cadorna. 40 min en tout"},
+  {t:"11:20",p:"pina",from:"amb",l:"Seulement si le Hangar est annulé. Visite jusqu'à 13h10",leg:"Plan B, trajet aller. Départ de Sant'Ambrogio à 11h00 : M2 Sant'Ambrogio → Lanza (2 stations), puis 8 min à pied par via Brera"},
+  {t:"13:15",p:"formentini",l:"Déjeuner du plan B, à réserver"},
+  {t:"15:05",p:"cadb",l:"Trajet retour du plan B. Malpensa Express de 15h30 ou 16h, arrivée à l'aéroport vers 16h20 ou 16h50. Vol à 19h30",leg:"Plan B, trajet retour. Départ du restaurant à 14h50 : 14 min à pied jusqu'à la gare de Cadorna"}]
+};
+const DAYS=[["ven","Vendredi 11"],["sam","Samedi 12"],["dim","Dimanche 13"],["res","En réserve"],["all","Les 3 jours"]];
+const CATS=[["v","Visiter"],["m","Manger"],["b","Boire"],["d","Dormir"]];
+const CNAME={v:"Visiter",m:"Manger",b:"Boire",d:"Dormir",t:"Trajet"};
+const COL={v:"var(--ink)",m:"var(--accent)",b:"var(--amber)",d:"var(--canal)",t:"var(--muted)"};
+const $=s=>document.querySelector(s);
+let day="ven", cats=new Set(), view="programme", done={}, db=null;
+const KEY="milan-webapp-done-v1";
+try{done=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+
+function dist(a,b){const x=(b.lng-a.lng)*Math.PI/180*Math.cos((a.lat+b.lat)/2*Math.PI/180),y=(b.lat-a.lat)*Math.PI/180;return 6371000*Math.hypot(x,y)}
+function walk(a,b){return Math.max(1,Math.round(dist(a,b)*1.3/80))}
+function gPlace(p){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.q||p.n+" Milano")+(p.pid?"&query_place_id="+p.pid:"")}
+function gDir(p,o){return "https://www.google.com/maps/dir/?api=1&destination="+p.lat+","+p.lng+(p.pid?"&destination_place_id="+p.pid:"")+(o?"&origin="+o.lat+","+o.lng:"")+"&travelmode=transit"}
+function aDir(p,o){return "https://maps.apple.com/?daddr="+p.lat+","+p.lng+(o?"&saddr="+o.lat+","+o.lng:"")+"&dirflg=r"}
+function dayUrl(k){const st=PROG[k].map(x=>P[x.p]).filter(p=>!p.pb).filter((p,i,a)=>!i||a[i-1]!==p),pt=p=>p.lat+","+p.lng;
+  return "https://www.google.com/maps/dir/?api=1&origin="+pt(st[0])+"&destination="+pt(st[st.length-1])+(st.length>2?"&waypoints="+st.slice(1,-1).map(pt).join("%7C"):"")+"&travelmode=walking"}
+function catOk(p){return !cats.size||cats.has(p.c)}
+
+function stopsFor(d){ // programme stops shown for the current day filter
+  const ds=d==="all"?["ven","sam","dim"]:(PROG[d]?[d]:[]);
+  return ds.flatMap(k=>PROG[k].map((s,i)=>({...s,day:k,i,key:k+"-"+i,prev:s.from?P[s.from]:(i?P[PROG[k][i-1].p]:null)})));
+}
+function placesFor(){ // unique places for list and map
+  const out=[],seen=new Set();
+  if(day!=="res")stopsFor(day).forEach(s=>{if(!seen.has(s.p)){seen.add(s.p);out.push({id:s.p,p:P[s.p],stop:s})}});
+  if(day==="res"||day==="all")Object.entries(P).forEach(([id,p])=>{if(p.res&&!seen.has(id)){seen.add(id);out.push({id,p})}});
+  return out.filter(o=>catOk(o.p));
+}
+const EMO={v:"🏛️",m:"🍝",b:"🍸",d:"🛏️",t:"🚆"};
+function emo(p,l){l=(l||"")+" "+(p.note||"")+" "+p.n;
+  if(p.c==="m"&&/petit-déj|brunch|café|caff|pasticc/i.test(l))return "☕";
+  if(p.c==="m"&&/panzerott|schiacciata|panini/i.test(l))return "🥪";
+  if(p.c==="v"&&/marché/i.test(l))return "🧺";
+  if(p.c==="v"&&/basili|maurizio|duomo|chies/i.test(l))return "⛪";
+  if(p.c==="v"&&/cimitero|colonne|castello|porta|lincoln|besana|brera, le/i.test(l))return "🚶";
+  if(p.c==="v"&&/hangar|pinacoteca|museo|fondazione/i.test(l))return "🖼️";
+  return EMO[p.c]}
+function card(p,opt){ // opt: {time,label,key,prev}
+  const k=opt.key,l=opt.label||"";let bd="";
+  if(p.pb)bd+='<span class="badge warn">Plan B</span>';
+  if(/réservé/i.test(l))bd+='<span class="badge ok">Réservé</span>';else if(/à réserver|réservation conseillée/i.test(l+(p.note||"")))bd+='<span class="badge warn">À réserver</span>';
+  if(p.r)bd+='<span class="badge">★ '+p.r.toFixed(1).replace(".",",")+'</span>';
+  if(p.heart)bd+='<span class="badge">♥ Coup de cœur</span>';
+  if(p.res&&!p.pb)bd+='<span class="badge">En réserve</span>';
+  return '<div class="stop'+(done[k]?" done":"")+(p.pb?" pb":"")+'">'+
+   '<div class="tile '+p.c+'" aria-hidden="true">'+emo(p,l)+'</div>'+
+   '<div class="head">'+(opt.time?'<div class="when">'+opt.time.replace(":","h")+'</div>':"")+'<div class="nm">'+p.n+'</div>'+(bd?'<div class="badges">'+bd+'</div>':"")+'</div>'+
+   '<input class="chk" type="checkbox" id="c-'+k+'" data-k="'+k+'"'+(done[k]?" checked":"")+' aria-label="Fait : '+p.n.replace(/"/g,"")+'">'+
+   '<div class="info">'+(l?'<p>'+l+'</p>':"")+(p.note&&!opt.brief?'<p>'+p.note+(p.a?" Position approximative.":"")+'</p>':"")+(p.h?'<p class="hrs">'+p.h+'</p>':"")+'</div>'+
+   '<div class="acts"><a class="go" href="'+aDir(p)+'">Y aller</a><a href="'+gDir(p)+'">Google Maps</a><a href="'+gPlace(p)+'">Photos</a></div></div>';
+}
+function nextCard(){
+  const now=new Date(),start=new Date(2026,11,11,0,0),end=new Date(2026,11,13,23,59);
+  if(now<start){const d=Math.ceil((start-now)/864e5);return '<div class="next"><small>Départ vendredi 11 décembre</small><b>'+(d<=1?"C\'est demain":"Dans "+d+" jours")+'</b></div>'}
+  if(now>end)return "";
+  const k=["ven","sam","dim"][now.getDate()-11],hm=now.getHours()*60+now.getMinutes();
+  const st=PROG[k].map((s,i)=>({...s,key:k+"-"+i})).filter(s=>!P[s.p].pb&&!done[s.key]);
+  const nx=st.find(s=>{const [h,m]=s.t.split(":").map(Number);return h*60+m>=hm-20})||st[0];
+  return nx?'<div class="next"><small>Prochaine étape à '+nx.t.replace(":","h")+'</small><b>'+P[nx.p].n+'</b></div>':"";
+}
+function renderProgramme(){
+  const el=$("#v-programme");let h="";
+  if(day==="res"){h='<p class="empty">La réserve n\'a pas d\'horaires. Voir l\'onglet Adresses ou la Carte.</p>'}
+  else{
+    let cur="";h+=nextCard();
+    stopsFor(day).forEach(s=>{
+      const p=P[s.p];
+      if(s.day!==cur){cur=s.day;h+="<h2>"+DAYS.find(d=>d[0]===cur)[1]+'</h2><a class="real" href="'+dayUrl(cur)+'">Voir le trajet de la journée</a>'}
+      if(!catOk(p))return;
+      if(s.prev&&s.prev!==p)h+='<a class="leg" href="'+gDir(p,s.prev)+'"><span>'+(s.leg||(walk(s.prev,p)+" min à pied"))+'</span></a>';
+      h+=card(p,{time:s.t,label:s.l,key:s.key,prev:s.prev});
+    });
+    if(!h.includes("stop"))h+='<p class="empty">Rien dans ce filtre.</p>';
+    h+='<div class="extras"><a href="milan-a-deux.ics">Ajouter les rappels au calendrier</a></div>';
+  }
+  el.innerHTML=h;
+}
+function renderAdresses(){
+  const list=placesFor();
+  $("#v-adresses").innerHTML=list.length?list.map(o=>card(o.p,{time:o.stop?o.stop.t:"",key:o.stop?o.stop.key:"p-"+o.id})).join(""):'<p class="empty">Rien dans ce filtre.</p>';
+}
+// ---- schematic map
+let pts=[],LM=null,LG=null,meMarker=null;
+const HEX={v:"#16212b",m:"#c2182b",b:"#a86200",d:"#1f6b5c",t:"#5b6770"};
+function initMap(){
+  if(LM||!window.L)return !!LM;
+  LM=L.map("lmap",{zoomControl:false,attributionControl:true}).setView([45.4668,9.185],13);
+  L.control.zoom({position:"bottomright"}).addTo(LM);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(LM);
+  LG=L.layerGroup().addTo(LM);
+  LM.on("click",()=>$("#sheet").classList.remove("on"));
+  LM.on("locationfound",e=>{if(meMarker)meMarker.remove();meMarker=L.marker(e.latlng,{icon:L.divIcon({className:"",html:'<div class="me"></div>',iconSize:[20,20],iconAnchor:[10,10]}),interactive:false}).addTo(LM)});
+  LM.on("locationerror",()=>{const m=$("#mapmsg");m.textContent="Position indisponible : autorise la localisation pour cette app dans les réglages de l'iPhone.";m.hidden=false;setTimeout(()=>m.hidden=true,5000)});
+  return true;
+}
+function renderMap(refit){
+  pts=placesFor();
+  if(!initMap()){$("#mapmsg").hidden=false;return}
+  $("#mapmsg").hidden=true;LM.invalidateSize();LG.clearLayers();
+  if(day!=="res"){(day==="all"?["ven","sam","dim"]:[day]).forEach(k=>{
+    const main=PROG[k].filter(st=>!P[st.p].pb).map(st=>[P[st.p].lat,P[st.p].lng]);
+    L.polyline(main,{color:"#d7263d",weight:3,opacity:.85,dashArray:"1 8",lineCap:"round"}).addTo(LG);
+  })}
+  pts.forEach((o,i)=>{
+    const p=o.p,k=o.stop?o.stop.key:"p-"+o.id,sz=o.stop?26:16;
+    const html='<div class="pin'+(p.pb?" pb":"")+(o.stop?"":" small")+(done[k]?" off":"")+'" style="width:'+sz+'px;height:'+sz+'px"><span>'+(o.stop&&day!=="all"?(p.pb?"B":o.stop.i+1):"")+'</span></div>';
+    L.marker([p.lat,p.lng],{icon:L.divIcon({className:"",html,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]}),title:p.n,zIndexOffset:o.stop?500:0})
+      .on("click",e=>{L.DomEvent.stopPropagation(e);openSheet(i)}).addTo(LG);
+  });
+  if(refit&&pts.length){LM.fitBounds(L.latLngBounds(pts.map(o=>[o.p.lat,o.p.lng])),{padding:[40,40],maxZoom:16})}
+}
+function openSheet(i){const o=pts[i];if(!o)return;$("#sheetBody").innerHTML=card(o.p,{time:o.stop?o.stop.t:"",label:o.stop?o.stop.l:"",key:o.stop?o.stop.key:"p-"+o.id,prev:o.stop?o.stop.prev:null});$("#sheet").classList.add("on")}
+(function(){
+  $("#zfit").onclick=()=>renderMap(true);
+  $("#locate").onclick=()=>{if(LM)LM.locate({setView:true,maxZoom:16,enableHighAccuracy:true})};
+  $("#closeSheet").onclick=()=>$("#sheet").classList.remove("on");
+  window.addEventListener("resize",()=>{if(view==="carte"&&LM)LM.invalidateSize()});
+})();
+// ---- chrome
+function renderChips(){
+  $("#days").innerHTML=DAYS.map(d=>'<button type="button" class="chip" data-d="'+d[0]+'" aria-pressed="'+(day===d[0])+'">'+d[1]+'</button>').join("");
+  $("#cats").innerHTML=CATS.map(c=>'<button type="button" class="chip" data-c="'+c[0]+'" aria-pressed="'+cats.has(c[0])+'">'+EMO[c[0]]+' '+c[1]+'</button>').join("");
+}
+function progress(){
+  const all=["ven","sam","dim"].flatMap(k=>PROG[k].map((s,i)=>P[s.p].pb?null:k+"-"+i)).filter(Boolean),n=all.filter(k=>done[k]).length;
+  $("#progress").textContent=n+" / "+all.length;$("#barfill").style.width=(100*n/all.length)+"%";
+}
+function render(refit){
+  renderChips();progress();
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+view));
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
+  if(view==="programme")renderProgramme();
+  if(view==="adresses")renderAdresses();
+  if(view==="carte"){$("#sheet").classList.remove("on");renderMap(refit!==false)}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}
+}
+document.addEventListener("click",e=>{
+  const d=e.target.closest("[data-d]"),c=e.target.closest("[data-c]"),v=e.target.closest("nav [data-v]");
+  if(d){day=d.dataset.d;render()}
+  else if(c){cats.has(c.dataset.c)?cats.delete(c.dataset.c):cats.add(c.dataset.c);render()}
+  else if(v){view=v.dataset.v;try{location.hash=view}catch(_){}render()}
+});
+document.addEventListener("change",e=>{
+  const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+  if(e.target.checked)done[k]=1;else delete done[k];
+  save();const inSheet=e.target.closest("#sheet");
+  if(view==="carte"){renderMap(false);progress();if(inSheet)e.target.closest(".stop").classList.toggle("done",!!done[k])}else render();
+});
+function fromHash(){const h=(location.hash||"").slice(1);if(["programme","carte","adresses"].includes(h)){view=h}}
+window.addEventListener("hashchange",()=>{fromHash();render()});
+// default day: today if during the trip
+(function(){const t=new Date(),m=t.getMonth(),dd=t.getDate();if(t.getFullYear()===2026&&m===11){if(dd===12)day="sam";else if(dd===13)day="dim"}})();
+fromHash();render();
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>
